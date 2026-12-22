@@ -1,4 +1,3 @@
-
 #include "donor.h"
 #include <fstream>
 #include <sstream>
@@ -21,7 +20,7 @@ vector<Donor> DonorManager::loadDonors() {
         getline(ss, d.gender, '|');
         getline(ss, d.bloodGroup, '|');
         getline(ss, d.phone, '|');
-        getline(ss, d.city, '|');
+        getline(ss, d.city);
 
         if (!id.empty()) {
             d.id = stoi(id);
@@ -29,8 +28,18 @@ vector<Donor> DonorManager::loadDonors() {
         }
     }
 
-    file.close();
     return donors;
+}
+
+void DonorManager::saveDonors(const vector<Donor>& donors) {
+    ofstream file("donors.txt");
+
+    for (const Donor& d : donors) {
+        file << d.id << "|" << d.name << "|"
+             << d.age << "|" << d.gender << "|"
+             << d.bloodGroup << "|" << d.phone
+             << "|" << d.city << "\n";
+    }
 }
 
 void DonorManager::displayDonor(const Donor& d) {
@@ -44,13 +53,10 @@ void DonorManager::displayDonor(const Donor& d) {
 }
 
 void DonorManager::addDonor() {
-    Donor d;
     vector<Donor> donors = loadDonors();
+    Donor d;
 
-    d.id = 1;
-    if (!donors.empty()) {
-        d.id = donors.back().id + 1;
-    }
+    d.id = donors.empty() ? 1 : donors.back().id + 1;
 
     cout << "\nEnter Donor Name: ";
     getline(cin, d.name);
@@ -73,17 +79,11 @@ void DonorManager::addDonor() {
     cout << "Enter City: ";
     getline(cin, d.city);
 
-    ofstream file("donors.txt", ios::app);
-
-    file << d.id << "|" << d.name << "|"
-         << d.age << "|" << d.gender << "|"
-         << d.bloodGroup << "|" << d.phone
-         << "|" << d.city << "\n";
-
-    file.close();
+    donors.push_back(d);
+    saveDonors(donors);
 
     cout << "\nDonor registered successfully!";
-    cout << "\nYour Donor ID is: " << d.id << "\n";
+    cout << "\nDonor ID: " << d.id << "\n";
 }
 
 void DonorManager::viewDonors() {
@@ -94,17 +94,14 @@ void DonorManager::viewDonors() {
         return;
     }
 
-    cout << "\n===== REGISTERED DONORS =====\n";
-
     for (const Donor& d : donors) {
         displayDonor(d);
-        cout << "--------------------------\n";
+        cout << "------------------------\n";
     }
 }
 
 void DonorManager::searchByBloodGroup() {
     string group;
-
     cout << "\nEnter Blood Group: ";
     getline(cin, group);
 
@@ -121,23 +118,20 @@ void DonorManager::searchByBloodGroup() {
         }
     }
 
-    if (!found) {
-        cout << "\nNo donors found for "
-             << group << ".\n";
-    }
+    if (!found)
+        cout << "\nNo donors found for " << group << ".\n";
 }
 
 void DonorManager::searchByName() {
     string name;
-
     cout << "\nEnter Donor Name: ";
     getline(cin, name);
 
-    vector<Donor> donors = loadDonors();
-    bool found = false;
-
     transform(name.begin(), name.end(),
               name.begin(), ::tolower);
+
+    vector<Donor> donors = loadDonors();
+    bool found = false;
 
     for (const Donor& d : donors) {
         string donorName = d.name;
@@ -151,7 +145,97 @@ void DonorManager::searchByName() {
         }
     }
 
-    if (!found) {
+    if (!found)
         cout << "\nDonor not found.\n";
+}
+
+void DonorManager::searchByCity() {
+    string city;
+    cout << "\nEnter City: ";
+    getline(cin, city);
+
+    transform(city.begin(), city.end(),
+              city.begin(), ::tolower);
+
+    vector<Donor> donors = loadDonors();
+    bool found = false;
+
+    for (const Donor& d : donors) {
+        string donorCity = d.city;
+
+        transform(donorCity.begin(), donorCity.end(),
+                  donorCity.begin(), ::tolower);
+
+        if (donorCity.find(city) != string::npos) {
+            displayDonor(d);
+            found = true;
+        }
     }
+
+    if (!found)
+        cout << "\nNo donors found in this city.\n";
+}
+
+void DonorManager::updateDonor() {
+    vector<Donor> donors = loadDonors();
+    int id;
+
+    cout << "\nEnter Donor ID to Update: ";
+    cin >> id;
+    cin.ignore();
+
+    for (Donor& d : donors) {
+        if (d.id == id) {
+            cout << "Enter New Name: ";
+            getline(cin, d.name);
+
+            cout << "Enter New Age: ";
+            getline(cin, d.age);
+
+            cout << "Enter New Gender: ";
+            getline(cin, d.gender);
+
+            cout << "Enter New Blood Group: ";
+            getline(cin, d.bloodGroup);
+
+            transform(d.bloodGroup.begin(), d.bloodGroup.end(),
+                      d.bloodGroup.begin(), ::toupper);
+
+            cout << "Enter New Phone: ";
+            getline(cin, d.phone);
+
+            cout << "Enter New City: ";
+            getline(cin, d.city);
+
+            saveDonors(donors);
+            cout << "\nDonor updated successfully!\n";
+            return;
+        }
+    }
+
+    cout << "\nDonor ID not found.\n";
+}
+
+void DonorManager::deleteDonor() {
+    vector<Donor> donors = loadDonors();
+    int id;
+
+    cout << "\nEnter Donor ID to Delete: ";
+    cin >> id;
+    cin.ignore();
+
+    auto it = remove_if(donors.begin(), donors.end(),
+        [id](const Donor& d) {
+            return d.id == id;
+        });
+
+    if (it == donors.end()) {
+        cout << "\nDonor ID not found.\n";
+        return;
+    }
+
+    donors.erase(it, donors.end());
+    saveDonors(donors);
+
+    cout << "\nDonor deleted successfully!\n";
 }

@@ -1,0 +1,5 @@
+1|jai|20|female|O+|45657670877|chennai
+2|jai|20|female|O+|234567812|chennai
+3|jai|25|female|B+|876542130|pune
+4|kali|2|male|A+|0876543218|hydrabed
+5|jai|35|female|O+|123567801|karantka

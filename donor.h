@@ -1,4 +1,3 @@
-
 #ifndef DONOR_H
 #define DONOR_H
 
@@ -23,9 +22,13 @@ public:
     void viewDonors();
     void searchByBloodGroup();
     void searchByName();
+    void searchByCity();
+    void updateDonor();
+    void deleteDonor();
 
 private:
     vector<Donor> loadDonors();
+    void saveDonors(const vector<Donor>& donors);
     void displayDonor(const Donor& donor);
 };
 
